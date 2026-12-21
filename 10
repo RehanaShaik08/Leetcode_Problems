@@ -1,0 +1,50 @@
+class Solution {
+    int[][] dp;
+
+    boolean solve(String s, int si, String p, int pi) {
+        if (si >= s.length() && pi >= p.length())
+            return true;
+
+        if (pi >= p.length())
+            return false;
+
+        if (dp[si][pi] != -1)
+            return dp[si][pi] == 1;
+
+        if (pi + 1 < p.length() && p.charAt(pi + 1) == '*') {
+            for (int i = 0; si + i <= s.length(); i++) {
+                if (i == 0 || p.charAt(pi) == '.' || s.charAt(si + i - 1) == p.charAt(pi)) {
+                    if (solve(s, si + i, p, pi + 2)) {
+                        dp[si][pi] = 1;
+                        return true;
+                    }
+                } else {
+                    break;
+                }
+            }
+        } else {
+            if (si >= s.length()) {
+                dp[si][pi] = 0;
+                return false;
+            } else if (p.charAt(pi) == '.' && solve(s, si + 1, p, pi + 1)) {
+                dp[si][pi] = 1;
+                return true;
+            } else if (p.charAt(pi) == s.charAt(si) && solve(s, si + 1, p, pi + 1)) {
+                dp[si][pi] = 1;
+                return true;
+            }
+        }
+
+        dp[si][pi] = 0;
+        return false;
+    }
+
+    public boolean isMatch(String s, String p) {
+        dp = new int[s.length() + 1][p.length() + 1];
+
+        for (int[] row : dp) 
+            Arrays.fill(row, -1);
+
+        return solve(s, 0, p, 0);
+    }
+}
